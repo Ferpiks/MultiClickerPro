@@ -37,8 +37,7 @@ jobs:
       - name: Extract project
         run: unzip -q Multi_Clicker_Pro_Android_Project.zip -d source
 
-      - name: 
-      - name: Set Java and Kotlin target to 17
+    - name: Set Java and Kotlin target to 17
         run: |
           python3 - <<'PY'
           from pathlib import Path
