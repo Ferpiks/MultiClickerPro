@@ -32,24 +32,40 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      
       - name: Extract project archive
         id: extract
         shell: bash
         run: |
           set -euo pipefail
+
           ARCHIVE="$(find . -maxdepth 1 -name '*.zip' -print -quit)"
           if [ -z "$ARCHIVE" ]; then
-            echo "ZIP archive not found"
+            echo "Main ZIP not found"
             exit 1
           fi
+
           mkdir -p source
           unzip -q "$ARCHIVE" -d source
-          PROJECT_FILE="$(find source -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)"
+
+          INNER_ZIP="$(find source -type f -name '*.zip' -print -quit)"
+          if [ -z "$INNER_ZIP" ]; then
+            echo "Inner ZIP not found"
+            exit 1
+          fi
+
+          mkdir -p source/project
+          unzip -q "$INNER_ZIP" -d source/project
+
+          PROJECT_FILE="$(find source/project -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)"
+
           if [ -z "$PROJECT_FILE" ]; then
             echo "Gradle project not found"
             exit 1
           fi
+
           echo "project_dir=$(dirname "$PROJECT_FILE")" >> "$GITHUB_OUTPUT"
+
 
       - name: Build debug APK
         run: gradle -p "${{ steps.extract.outputs.project_dir }}" assembleDebug
